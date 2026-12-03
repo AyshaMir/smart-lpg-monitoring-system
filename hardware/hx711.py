@@ -48,7 +48,7 @@ class HX711:
         return value
 
     def read_avg(self, n=10):
-        """Average of n good readings, or None if none worked."""
+        """Average of n good readings, or raises OSError if none worked."""
         total = 0
         good = 0
         for _ in range(n):
