@@ -1,4 +1,3 @@
-
 """Non-blocking sensor polling; calibration is intentionally not fabricated."""
 
 from machine import ADC, Pin
@@ -10,18 +9,22 @@ MQ5_PIN = 26
 HX711_DT_PIN = 18
 HX711_SCK_PIN = 19
 
+# Leave False: TARE_RAW / COUNTS_PER_KG below were measured with INVERT = False
+# in hx711.py. If you change one of them, recalibrate and keep both the same.
+HX711_INVERT = False
+
 # Single MQ-5 leak threshold
 LEAK_THRESHOLD_VOLTAGE = 2.50
 
 SENSOR_STALE_MS = 2500
 
 # Enter measured calibration values after calibration.
-TARE_RAW = None
-COUNTS_PER_KG = None
-EMPTY_CYLINDER_KG = None
+TARE_RAW = -149724
+COUNTS_PER_KG = -104933.3
+EMPTY_CYLINDER_KG = 0.0
 
 # Simulated LPG capacity for the water-bucket experiment.
-LPG_CAPACITY_KG = 3.0
+LPG_CAPACITY_KG = 5.0
 
 
 class SensorManager:
@@ -84,6 +87,8 @@ class SensorManager:
             raw_weight = self.hx711.read_raw()
 
             if raw_weight is not None:
+                if HX711_INVERT:
+                    raw_weight = -raw_weight
                 self._last_hx_ms = now_ms
                 self.data["weight_raw"] = raw_weight
 

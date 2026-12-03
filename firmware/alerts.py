@@ -9,13 +9,15 @@ FAULT = "FAULT"
 
 class AlertController:
     def __init__(self, clear_samples=3, beep_on_ms=250,
-                 beep_period_ms=800, low_beep_ms=200):
-        if clear_samples < 1 or beep_period_ms <= 0:
+                 beep_period_ms=800, low_beep_ms=200,
+                 low_repeat_ms=30000):
+        if clear_samples < 1 or beep_period_ms <= 0 or low_repeat_ms <= 0:
             raise ValueError("Invalid alarm timing")
         self.clear_samples = clear_samples
         self.beep_on_ms = beep_on_ms
         self.beep_period_ms = beep_period_ms
         self.low_beep_ms = low_beep_ms
+        self.low_repeat_ms = low_repeat_ms
         self.state = FAULT
         self._normal_samples = 0
         self._state_since = 0
@@ -65,7 +67,7 @@ class AlertController:
             buzzer_on = (elapsed % self.beep_period_ms) < self.beep_on_ms
         elif self.state == LOW_GAS:
             led = "yellow"
-            buzzer_on = elapsed < self.low_beep_ms
+            buzzer_on = (elapsed % self.low_repeat_ms) < self.low_beep_ms
         elif self.state == NORMAL:
             led = "green"
             buzzer_on = False

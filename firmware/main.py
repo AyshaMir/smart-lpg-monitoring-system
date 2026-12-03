@@ -18,6 +18,7 @@ SENSOR_PERIOD_MS = 200
 INDICATOR_PERIOD_MS = 20
 WIFI_PERIOD_MS = 1000
 PRINT_PERIOD_MS = 1000
+MQ5_WARMUP_MS = 60000  # cold MQ-5 reads high at boot; ignore it for this long
 
 
 def main():
@@ -28,6 +29,7 @@ def main():
     server = None
     data = sensors.data
     now = ticks_ms()
+    boot_ms = now
     last_sensor = None
     last_indicator = None
     last_wifi = None
@@ -45,6 +47,10 @@ def main():
             if last_print is None or ticks_diff(now, last_print) >= PRINT_PERIOD_MS:
                 last_print = now
 
+                if ticks_diff(now, boot_ms) < MQ5_WARMUP_MS:
+                    print("MQ-5 warming up, alarm ignored for",
+                          (MQ5_WARMUP_MS - ticks_diff(now, boot_ms)) // 1000, "s")
+                print("Weight raw:", data["weight_raw"])
                 print("MQ-5 Voltage:", data["mq5_voltage"], "V")
                 print("MQ-5 Status:", data["gas_status"])
                 print("Leak Detected:", data["leak"])
@@ -52,7 +58,9 @@ def main():
 
             if last_indicator is None or ticks_diff(now, last_indicator) >= INDICATOR_PERIOD_MS:
                 last_indicator = now
-                result = alerts.update(data["gas_percent"], data["leak"],
+                warming_up = ticks_diff(now, boot_ms) < MQ5_WARMUP_MS
+                leak = None if warming_up else data["leak"]  # None -> FAULT (all off)
+                result = alerts.update(data["gas_percent"], leak,
                                        now, fresh_sample=fresh_sample)
                 fresh_sample = False
                 indicators.update(result)

@@ -10,7 +10,7 @@ cases = [(100, False), (50, False), (21, False), (20, False),
          (10, False), (80, True), (10, True), (15, False), (50, False)]
 green = Pin(13, Pin.OUT, value=0)
 yellow = Pin(14, Pin.OUT, value=0)
-red = Pin(15, Pin.OUT, value=0)
+red = Pin(12, Pin.OUT, value=0)
 buzzer = PWM(Pin(16))
 buzzer.freq(2000)
 buzzer.duty_u16(0)

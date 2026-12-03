@@ -1,9 +1,9 @@
 """Desktop-only regression tests. From tests/: python test_logic.py"""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "firmware"))
-from alerts import AlertController, NORMAL, LOW_GAS, LEAK_DETECTED, FAULT
-from indicators import IndicatorController
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "firmware")) #type: ignore
+from alerts import AlertController, NORMAL, LOW_GAS, LEAK_DETECTED, FAULT #type: ignore
+from indicators import IndicatorController #type: ignore
 
 
 class LED:
@@ -75,3 +75,10 @@ assert [x.v for x in leds] == [0, 0, 0]
 assert b.v == 0
 i.close()
 print("PASS: All alert / indicator regression checks")
+# Low-gas beep repeats
+b2 = AlertController()
+assert b2.update(10, False, 0)["buzzer_on"]
+assert not b2.update(10, False, 1000)["buzzer_on"]
+assert b2.update(10, False, 30050)["buzzer_on"]
+assert not b2.update(10, False, 30500)["buzzer_on"]
+print("low-gas repeat ok")

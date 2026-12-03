@@ -6,6 +6,11 @@ from machine import Pin, disable_irq, enable_irq
 from time import sleep_ms, sleep_us, ticks_ms, ticks_diff
 
 
+# Leave False: the calibration numbers in firmware/sensors.py were measured with False.
+# (If you ever set True, recalibrate and set HX711_INVERT = True in sensors.py too.)
+INVERT = False
+
+
 class HX711:
     def __init__(self, dt_pin, sck_pin):
         self.dt = Pin(dt_pin, Pin.IN)
@@ -45,10 +50,10 @@ class HX711:
 
         if value & 0x800000:
             value -= 0x1000000
-        return value
+        return -value if INVERT else value
 
     def read_avg(self, n=10):
-        """Average of n good readings, or raises OSError if none worked."""
+        """Average of n good readings, or None if none worked."""
         total = 0
         good = 0
         for _ in range(n):
@@ -57,5 +62,5 @@ class HX711:
                 total += r
                 good += 1
         if good == 0:
-            raise OSError("HX711: no good readings")
+            return None
         return total / good
