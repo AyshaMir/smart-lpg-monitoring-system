@@ -4,7 +4,7 @@
 // SMART LPG MONITORING DASHBOARD
 
 const $ = id => document.getElementById(id);
-const LPG_CAPACITY_KG = 3.0;
+const LPG_CAPACITY_KG = 5.0;
 const finiteNumber = n => typeof n === "number" && Number.isFinite(n);
 
 function valueOrDash(n, digits, unit) {

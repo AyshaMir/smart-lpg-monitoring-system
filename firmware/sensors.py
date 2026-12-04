@@ -24,7 +24,7 @@ COUNTS_PER_KG = -104933.3
 EMPTY_CYLINDER_KG = 0.0
 
 # Simulated LPG capacity for the water-bucket experiment.
-LPG_CAPACITY_KG = 5.0
+LPG_CAPACITY_KG = 7.0
 
 
 class SensorManager:

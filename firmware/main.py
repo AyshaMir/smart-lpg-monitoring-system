@@ -18,7 +18,7 @@ SENSOR_PERIOD_MS = 200
 INDICATOR_PERIOD_MS = 20
 WIFI_PERIOD_MS = 1000
 PRINT_PERIOD_MS = 1000
-MQ5_WARMUP_MS = 60000  # cold MQ-5 reads high at boot; ignore it for this long
+MQ5_WARMUP_MS = 40000  # cold MQ-5 reads high at boot; ignore it for this long
 
 
 def main():

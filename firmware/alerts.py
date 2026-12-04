@@ -10,7 +10,7 @@ FAULT = "FAULT"
 class AlertController:
     def __init__(self, clear_samples=3, beep_on_ms=250,
                  beep_period_ms=800, low_beep_ms=200,
-                 low_repeat_ms=30000):
+                 low_repeat_ms=8000):
         if clear_samples < 1 or beep_period_ms <= 0 or low_repeat_ms <= 0:
             raise ValueError("Invalid alarm timing")
         self.clear_samples = clear_samples
