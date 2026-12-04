@@ -1,10 +1,9 @@
-
 "use strict";
 
 // SMART LPG MONITORING DASHBOARD
 
 const $ = id => document.getElementById(id);
-const LPG_CAPACITY_KG = 5.0;
+const LPG_CAPACITY_KG = 7.0;
 const finiteNumber = n => typeof n === "number" && Number.isFinite(n);
 
 function valueOrDash(n, digits, unit) {
@@ -25,7 +24,7 @@ function showStatus(label, kind = "") {
 
 const demoSamples = {
     normal: {
-        gas_kg: 2.4,
+        gas_kg: 5.6,
         gas_percent: 80,
         mq5_voltage: 1.2,
         gas_status: "BASELINE",
@@ -34,7 +33,7 @@ const demoSamples = {
         days_left: null
     },
     low: {
-        gas_kg: 0.6,
+        gas_kg: 1.4,
         gas_percent: 20,
         mq5_voltage: 1.2,
         gas_status: "BASELINE",
@@ -43,7 +42,7 @@ const demoSamples = {
         days_left: null
     },
     leak: {
-        gas_kg: 2.4,
+        gas_kg: 5.6,
         gas_percent: 80,
         mq5_voltage: 2.7,
         gas_status: "POSSIBLE_GAS",
@@ -109,7 +108,7 @@ function simulateSevenDays() {
     for (let day = 0; day <= 7; day++) {
         readings.push({
             t: now - (7 - day) * 86400000,
-            gas_kg: Number((3.0 - day * 0.1).toFixed(2))
+            gas_kg: Number((7.0 - day * 0.1).toFixed(2))
         });
     }
 
@@ -117,6 +116,7 @@ function simulateSevenDays() {
 }
 
 function displayPrediction(prediction) {
+    if (!$("days-left")) return; // days-remaining card removed
     if (!prediction) {
         $("days-left").textContent = "--";
         $("consumption-rate").textContent =
@@ -214,6 +214,7 @@ function drawHistory() {
     const samples = all.filter(row => finiteNumber(row[key]));
 
     $("sample-btn").disabled = source !== "demo";
+    $("sample-btn").hidden = source !== "demo";
 
     $("history-info").textContent =
         `${all.length} saved ${source} samples. ` +
@@ -402,7 +403,7 @@ function updateCosts(data) {
             "Requires valid weight data.";
 
         $("refill-gas-info").textContent =
-            "Cost to refill to 3 kg.";
+            "Cost to refill to 7 kg.";
     } else {
         const used = LPG_CAPACITY_KG - remaining;
 
@@ -609,6 +610,7 @@ function calculateLongTermConsumption(readings) {
 }
 
 function showLivePrediction(data) {
+    if (!$("days-left")) return; // days-remaining card removed
     if (!finiteNumber(data.gas_kg)) {
         $("days-left").textContent = "--";
         $("consumption-rate").textContent =
@@ -659,16 +661,6 @@ function render(data) {
 
     $("cylinder-fill").style.height =
         (percent === null ? 0 : percent) + "%";
-
-    if (source === "demo") {
-        displayPrediction(demoPrediction);
-    } else if (data.simulated === true) {
-        displayPrediction(null);
-        $("prediction-note").textContent =
-            "Live predictions unavailable for simulated API data.";
-    } else {
-        showLivePrediction(data);
-    }
 
     $("mq5-reading").textContent =
         valueOrDash(data.mq5_voltage, 2, " V");
@@ -832,7 +824,6 @@ function setSource(next) {
 
     $("api-url").disabled = next !== "live";
     $("demo-controls").hidden = next !== "demo";
-    $("simulate-usage-btn").hidden = next !== "demo";
 
     if (next === "demo") {
         render(demoCurrentData);
@@ -1175,7 +1166,7 @@ function switchTab(tabName) {
         panel.hidden = panel.id !== "tab-" + tabName;
     });
 
-    if (tabName === "history") drawHistory();
+    if (tabName === "monitor") drawHistory();
 }
 
 // EVENT LISTENERS
@@ -1235,28 +1226,6 @@ $("clear-history-btn").addEventListener("click", () => {
     drawHistory();
 });
 
-$("simulate-usage-btn").addEventListener("click", () => {
-    if (source !== "demo") return;
-
-    if (activeSession) {
-        $("prediction-note").textContent =
-            "Finish the cooking session before simulating seven days.";
-        return;
-    }
-
-    demoPrediction = simulateSevenDays();
-
-    demoCurrentData = {
-        ...demoSamples.normal,
-        gas_kg: 2.3,
-        gas_percent: Number(
-            (2.3 / LPG_CAPACITY_KG * 100).toFixed(1)
-        )
-    };
-
-    render(demoCurrentData);
-    addHistorySample(demoCurrentData, "demo");
-});
 
 $("start-session-btn").addEventListener(
     "click", startCookingSession

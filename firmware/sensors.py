@@ -19,8 +19,8 @@ LEAK_THRESHOLD_VOLTAGE = 2.50
 SENSOR_STALE_MS = 2500
 
 # Enter measured calibration values after calibration.
-TARE_RAW = -149724
-COUNTS_PER_KG = -104933.3
+TARE_RAW = -144664
+COUNTS_PER_KG = -101067.5
 EMPTY_CYLINDER_KG = 0.0
 
 # Simulated LPG capacity for the water-bucket experiment.

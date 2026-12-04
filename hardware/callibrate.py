@@ -10,7 +10,7 @@ from hx711 import HX711
 
 DT_PIN = 18
 SCK_PIN = 19
-KNOWN_WEIGHT_KG = 2.5 # <-- change to the real weight you will use
+KNOWN_WEIGHT_KG = 5 # <-- change to the real weight you will use
 
 hx = HX711(DT_PIN, SCK_PIN)
 

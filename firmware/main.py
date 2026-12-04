@@ -51,6 +51,8 @@ def main():
                     print("MQ-5 warming up, alarm ignored for",
                           (MQ5_WARMUP_MS - ticks_diff(now, boot_ms)) // 1000, "s")
                 print("Weight raw:", data["weight_raw"])
+                print("Weight:", data["gas_kg"], "kg |", data["gas_percent"], "%")
+                print("State:", data.get("alert_state"))
                 print("MQ-5 Voltage:", data["mq5_voltage"], "V")
                 print("MQ-5 Status:", data["gas_status"])
                 print("Leak Detected:", data["leak"])
