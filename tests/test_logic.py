@@ -79,19 +79,7 @@ print("PASS: All alert / indicator regression checks")
 b2 = AlertController()
 assert b2.update(10, False, 0)["buzzer_on"]
 assert not b2.update(10, False, 1000)["buzzer_on"]
-assert b2.update(10, False, 30050)["buzzer_on"]
-assert not b2.update(10, False, 30500)["buzzer_on"]
-print("low-gas repeat ok")
-
-
-
-import network, time
-w = network.WLAN(network.STA_IF)
-w.active(True)
-w.connect("YOUR_SSID", "YOUR_PASSWORD")
-for _ in range(20):
-    print(w.status(), w.isconnected())
-    if w.isconnected():
-        break
-    time.sleep(1)
-print(w.ifconfig())
+assert b2.update(10, False, 8050)["buzzer_on"]
+assert not b2.update(10, False, 8500)["buzzer_on"]
+assert b2.update(10, False, 16050)["buzzer_on"]
+print("PASS: Low-gas buzzer repetition")

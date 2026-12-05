@@ -1,4 +1,3 @@
-
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
 import json
@@ -6,6 +5,11 @@ import time
 
 PORT = 8000
 START_TIME = time.time()
+
+LPG_CAPACITY_KG = 7.0
+LOW_GAS_THRESHOLD = 20
+LEAK_THRESHOLD_VOLTAGE = 2.50
+
 
 class MockPicoHandler(BaseHTTPRequestHandler):
 
@@ -19,18 +23,17 @@ class MockPicoHandler(BaseHTTPRequestHandler):
         params = parse_qs(parsed.query)
         mode = params.get("mode", ["normal"])[0].lower()
 
-        # Simulate 0.01 kg consumed every second.
+        # Simulate LPG consumption over time.
         elapsed = time.time() - START_TIME
-        weight = max(0.3, round(2.4 - elapsed * 0.01, 2))
+        weight = max(0.3, round(5.6 - elapsed * 0.01, 2))
+
         voltage = 1.2
-        leak = False
 
         if mode == "leak":
             voltage = 2.7
-            leak = True
 
         elif mode == "low":
-            weight = 0.6
+            weight = 1.4
 
         elif mode == "fault":
             data = {
@@ -39,17 +42,39 @@ class MockPicoHandler(BaseHTTPRequestHandler):
                 "mq5_voltage": None,
                 "gas_status": "UNAVAILABLE",
                 "leak": None,
+                "low_gas": None,
                 "alert_state": "FAULT",
                 "days_left": None
             }
+
             self.respond(data)
             return
 
-        percent = round(weight / 3.0 * 100, 1)
+        elif mode == "warmup":
+            data = {
+                "gas_kg": weight,
+                "gas_percent": round(
+                    weight / LPG_CAPACITY_KG * 100, 1
+                ),
+                "mq5_voltage": None,
+                "gas_status": "WARMING_UP",
+                "leak": None,
+                "low_gas": weight <= 1.4,
+                "alert_state": "FAULT",
+                "days_left": None
+            }
+
+            self.respond(data)
+            return
+
+        percent = round(weight / LPG_CAPACITY_KG * 100, 1)
+
+        leak = voltage >= LEAK_THRESHOLD_VOLTAGE
+        low_gas = percent <= LOW_GAS_THRESHOLD
 
         if leak:
             state = "LEAK_DETECTED"
-        elif percent <= 20:
+        elif low_gas:
             state = "LOW_GAS"
         else:
             state = "NORMAL"
@@ -60,12 +85,13 @@ class MockPicoHandler(BaseHTTPRequestHandler):
             "mq5_voltage": voltage,
             "gas_status": "POSSIBLE_GAS" if leak else "BASELINE",
             "leak": leak,
-            "low_gas": percent <= 20,
+            "low_gas": low_gas,
             "alert_state": state,
             "days_left": None
         }
 
         self.respond(data)
+
     def respond(self, data):
         data["simulated"] = True
         payload = json.dumps(data).encode("utf-8")
@@ -89,6 +115,7 @@ if __name__ == "__main__":
 
     try:
         server.serve_forever()
+
     except KeyboardInterrupt:
         server.server_close()
         print("\nServer stopped.")

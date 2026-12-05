@@ -706,7 +706,10 @@ function render(data) {
         banner.classList.add("alert-fault");
     }
 
-    $("alert-text").textContent = messages[state];
+    $("alert-text").textContent =
+    data.gas_status === "WARMING_UP"
+        ? "Gas sensor warming up — leak monitoring temporarily unavailable."
+        : messages[state];
 
     currentCostData = data;
     updateCosts(data);

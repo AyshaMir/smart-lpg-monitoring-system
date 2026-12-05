@@ -21,7 +21,7 @@ SENSOR_STALE_MS = 2500
 # Enter measured calibration values after calibration.
 TARE_RAW = -144664
 COUNTS_PER_KG = -101067.5
-EMPTY_CYLINDER_KG = 0.0
+EMPTY_CYLINDER_KG = 0
 
 # Simulated LPG capacity for the water-bucket experiment.
 LPG_CAPACITY_KG = 7.0
@@ -84,7 +84,11 @@ class SensorManager:
         # ==================================
 
         try:
-            raw_weight = self.hx711.read_raw()
+            raw_weight = (
+                self.hx711.read_raw()
+                if self.hx711.is_ready()
+                else None
+            )
 
             if raw_weight is not None:
                 if HX711_INVERT:

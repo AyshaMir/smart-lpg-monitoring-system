@@ -10,7 +10,8 @@
         "~/.micropico-stubs/included"
     ],
     "python.analysis.extraPaths": [
-        "~/.micropico-stubs/included"
+        "~/.micropico-stubs/included",
+        "./firmware"
     ],
     "python-envs.defaultEnvManager": "ms-python.python:system"
 }

@@ -42,6 +42,15 @@ def main():
             if last_sensor is None or ticks_diff(now, last_sensor) >= SENSOR_PERIOD_MS:
                 last_sensor = now
                 data = sensors.poll(now)
+
+                warming_up = ticks_diff(now, boot_ms) < MQ5_WARMUP_MS
+
+                if warming_up:
+                    data["mq5_raw"] = None
+                    data["mq5_voltage"] = None
+                    data["gas_status"] = "WARMING_UP"
+                    data["leak"] = None
+
                 fresh_sample = True
 
             if last_print is None or ticks_diff(now, last_print) >= PRINT_PERIOD_MS:
